@@ -45,4 +45,4 @@ Con más de un idioma, aparece un selector en el menú. El progreso de cada idio
 
 ## Otros proyectos
 
-Si estas interesado en otras maneras de mejorar tu progreso en alemán, prueba descargando la siguiente extension para firefox la cual convierte cualquier pagina de wikipedia en un examen OnSet. [click aqui](https://addons.mozilla.org/en-US/firefox/addon/onset-training-with-wikipedia/)
+Si estas interesado en otras maneras de mejorar tu progreso en alemán, prueba descargando la siguiente extension para firefox la cual convierte cualquier pagina de wikipedia en un examen OnSet. [click aqui](https://addons.mozilla.org/en-US/firefox/addon/onset_exam-in-wikipedia/)
