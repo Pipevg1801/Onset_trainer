@@ -8,19 +8,27 @@
    ========================================================= */
 const HAS_GRAMMAR = typeof DRILLS!=="undefined" && typeof LESSONS!=="undefined";
 const HAS_QUIZ = typeof QUIZ!=="undefined";
-const VIEWS = [["dash","Panel"],["sim","Simulacro"],["practice","Práctica"],["drills","Gramática"],["quiz","Test"],["review","Repaso"],["custom","Mi texto"],["plan","Plan"]]
-  .filter(([k])=> (k!=="drills"||HAS_GRAMMAR) && (k!=="quiz"||HAS_QUIZ));
-const TAB_KEYS = ["dash","sim","practice","drills"].filter(k=>VIEWS.some(v=>v[0]===k));
+const HAS_VOCAB = typeof VOCAB_DECKS!=="undefined";
+const HAS_LISTEN = typeof LISTENING!=="undefined";
+const CTEST = !!LANG.ctest && typeof TEXTS!=="undefined";
+const VIEWS = [["dash","Panel"],["sim","Simulacro"],["practice","Práctica"],["drills","Gramática"],["vocab","Vocabulario"],["listen","Comprensión oral"],["quiz","Test"],["review","Repaso"],["custom","Mi texto"],["plan","Plan"]]
+  .filter(([k])=> ({sim:CTEST,practice:CTEST,review:CTEST,custom:CTEST,drills:HAS_GRAMMAR,quiz:HAS_QUIZ,vocab:HAS_VOCAB,listen:HAS_LISTEN})[k] ?? true);
+const TAB_KEYS = (CTEST ? ["dash","sim","practice","drills"] : ["dash","drills","vocab","listen"]).filter(k=>VIEWS.some(v=>v[0]===k));
+const TAB_LABEL = {listen:"Escucha",vocab:"Fichas"};
 let view = "dash", session = null, timer = null;
 function clearTimer(){ if(timer){ clearInterval(timer); timer=null; } showClock(false); }
-function go(v){ clearTimer(); session=null; view=v; closeMore(); render(); window.scrollTo(0,0); }
+function go(v){ clearTimer(); if(typeof stopDoc==="function") stopDoc(); session=null; view=v; closeMore(); render(); window.scrollTo(0,0); }
 
-const navBtn = ([k,l]) => `<button class="navbtn" data-view="${k}" ${view===k?'aria-current="page"':""}>${l}</button>`;
-function langPicker(id){
+const navBtn = ([k,l],short) => `<button class="navbtn" data-view="${k}" ${view===k?'aria-current="page"':""}>${short&&TAB_LABEL[k]||l}</button>`;
+/* Selector de idioma siempre visible: botones DE / FR. Cambiar recarga la app con el otro paquete. */
+function langSwitch(cls){
+  const codes = Object.keys(LANGS); if(codes.length<2) return "";
+  return `<div class="langswitch ${cls||""}" role="group" aria-label="Idioma que entrenas">${codes.map(c=>`<button type="button" data-lang="${c}" aria-pressed="${c===LANG.code}" title="${esc(LANGS[c].name)} · ${esc(LANGS[c].exam)}"><span aria-hidden="true">${esc(LANGS[c].short)}</span><span class="sr">${esc(LANGS[c].name)}</span></button>`).join("")}</div>`;
+}
+function langPicker(){
   const codes = Object.keys(LANGS);
   if(codes.length<2) return `<p class="lang-one"><span>Idioma</span> ${esc(LANG.name)}</p>`;
-  return `<label class="lang-pick" for="${id}"><span>Idioma que entrenas</span>
-    <select id="${id}" data-lang>${codes.map(c=>`<option value="${c}" ${c===LANG.code?"selected":""}>${esc(LANGS[c].name)} · ${esc(LANGS[c].exam)}</option>`).join("")}</select></label>`;
+  return `<div class="lang-pick"><span>Idioma que entrenas</span>${langSwitch("wide")}<p class="lang-exam">${esc(LANG.name)} · ${esc(LANG.exam)}</p></div>`;
 }
 const footHtml = () => `<p class="foot-note">Tu progreso de ${esc(LANG.nameLower)} se guarda en este navegador.</p>
   <div class="foot-actions"><button class="btn ghost small" data-act="export">Exportar progreso</button><button class="btn ghost small" data-act="import">Importar</button></div>
@@ -30,23 +38,25 @@ function renderNav(){
   const label = (VIEWS.find(v=>v[0]===view)||VIEWS[0])[1];
   $("#appbarSub").textContent = LANG.name+" · "+label;
   $("#railExam").textContent = "Entrenador "+LANG.exam;
-  $("#navRail").innerHTML = VIEWS.map(navBtn).join("");
+  document.title = "OnSet trainer · "+LANG.name+": "+label;
+  $("#navRail").innerHTML = VIEWS.map(v=>navBtn(v)).join("");
   const inMore = !TAB_KEYS.includes(view);
-  $("#navTabs").innerHTML = VIEWS.filter(v=>TAB_KEYS.includes(v[0])).map(navBtn).join("")
-    + `<button class="navbtn" id="moreBtn" aria-haspopup="dialog" ${inMore?'aria-current="page"':""}>${inMore?esc(label):"Más"}</button>`;
-  $("#navMore").innerHTML = VIEWS.filter(v=>!TAB_KEYS.includes(v[0])).map(navBtn).join("");
+  $("#navTabs").innerHTML = VIEWS.filter(v=>TAB_KEYS.includes(v[0])).map(v=>navBtn(v,true)).join("")
+    + `<button class="navbtn" id="moreBtn" aria-haspopup="dialog" ${inMore?'aria-current="page"':""}>Más${inMore?`<span class="sr">: ${esc(label)}</span>`:""}</button>`;
+  $("#navMore").innerHTML = VIEWS.filter(v=>!TAB_KEYS.includes(v[0])).map(v=>navBtn(v)).join("");
   $("#moreBtn").onclick = openMore;
 }
 function renderChrome(){
-  $("#langRail").innerHTML = langPicker("langSelRail");
-  $("#langMore").innerHTML = langPicker("langSelMore");
+  $("#langRail").innerHTML = langPicker();
+  $("#langMore").innerHTML = langPicker();
+  $("#langBar").innerHTML = langSwitch();
   $("#footRail").innerHTML = footHtml();
   $("#footMore").innerHTML = footHtml();
 }
 function render(){
   renderNav();
   const m = $("#main");
-  ({dash:vDash,sim:vSim,practice:vPractice,drills:vDrills,quiz:vQuiz,review:vReview,custom:vCustom,plan:vPlan})[view](m);
+  ({dash:vDash,sim:vSim,practice:vPractice,drills:vDrills,quiz:vQuiz,review:vReview,custom:vCustom,vocab:vVocab,listen:vListen,plan:vPlan})[view](m);
   const first = m.querySelector("input[data-gap]");
   if(first && session && !session.checked && !isTouch()) setTimeout(()=>first.focus({preventScroll:true}),30);
 }
@@ -93,6 +103,8 @@ document.addEventListener("click", e=>{
     const ch=u.dataset.ch, s=inp.selectionStart??inp.value.length, en=inp.selectionEnd??s;
     if(inp.value.length - (en-s) >= inp.maxLength) return;
     inp.value = inp.value.slice(0,s)+ch+inp.value.slice(en); inp.focus(); inp.setSelectionRange(s+1,s+1); return; }
+  const lb = e.target.closest("[data-lang]");
+  if(lb){ if(lb.dataset.lang!==LANG.code){ if(timer && !confirm("Tienes un ejercicio con tiempo en curso. ¿Cambiar de idioma igualmente?")) return; setLang(lb.dataset.lang); } return; }
   const a = e.target.closest("[data-act]");
   if(a){ const k=a.dataset.act;
     if(k==="export") exportProgress();
@@ -104,12 +116,15 @@ document.addEventListener("click", e=>{
 });
 document.addEventListener("change", e=>{
   if(e.target.matches("select.choice")) easyChoose(e.target);
-  if(e.target.matches("select[data-lang]")) setLang(e.target.value);
 });
 document.addEventListener("keydown", e=>{
   if(view==="quiz" && session && session.kind==="quiz" && !session.done && !e.target.matches("input,textarea,select")){
     if(/^[1-4]$/.test(e.key)){ quizPick(+e.key-1); return; }
     if(e.key==="Enter" && session.picked[session.i]!==undefined){ e.preventDefault(); quizNext(); return; }
+  }
+  if(view==="vocab" && session && session.kind==="cards" && !e.target.matches("input,textarea,select")){
+    if(e.key===" " && !session.flipped){ e.preventDefault(); flipCard(); return; }
+    if(session.flipped && (e.key==="1"||e.key==="2")){ gradeCard(e.key==="2"); return; }
   }
   if(e.key==="Enter" && e.target.matches("input[data-gap]")){
     e.preventDefault();

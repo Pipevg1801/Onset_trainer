@@ -38,9 +38,9 @@ function textSession(m){
     <div class="actions"><button class="btn" id="again">Repetir texto</button><button class="btn ghost" id="back">${s.type==="custom"?"Crear otro texto":"Elegir otro texto"}</button>${r.missed.length?`<button class="btn ghost" data-view="review">Ir a Repaso</button>`:""}</div></div>`;
   }
   m.innerHTML = `<article class="sheet${s.checked?" marked":""}">
+    <h1 class="sheet-title" lang="${LANG.htmlLang}">${esc(t.title)}</h1>
     <div class="sheet-meta">${lvBadge(t.level)}<span>${n} huecos</span>${best!=null?`<span>Mejor <b class="num">${best}/${n}</b></span>`:""}
       ${s.checked?"":`<label class="switch"><input type="checkbox" id="timedT" ${s.timed?"checked":""}><span>Cronómetro 5 min</span></label>${s.timed?`<span class="timer" data-timer>5:00</span>`:""}`}</div>
-    <h1 class="sheet-title" lang="${LANG.htmlLang}">${esc(t.title)}</h1>
     ${s.checked?"":`<p class="sheet-help">Completa la segunda mitad de cada palabra cortada. Enter salta al siguiente hueco.</p>`}
     ${res}
     <div class="ctext ruled" lang="${LANG.htmlLang}">${renderCTest(s.parts,s.answers,s.checked)}</div>

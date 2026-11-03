@@ -5,8 +5,6 @@
    GENERADORES ALEATORIOS DE EJERCICIOS
    Cada ronda se crea al azar: nunca sale la misma lista.
    ========================================================= */
-const rnd = a => a[Math.floor(Math.random()*a.length)];
-const cap = s => s ? s[0].toUpperCase()+s.slice(1) : s;
 const sent = r => cap(r)+(/[?.!]$/.test(r)?"":".");
 const cSplit = w => { const k=Math.floor(w.length/2); return {prefix:w.slice(0,k),ans:w.slice(k)}; };
 const CASE_ES = {nom:"Nominativo",akk:"Acusativo",dat:"Dativo",gen:"Genitivo"};

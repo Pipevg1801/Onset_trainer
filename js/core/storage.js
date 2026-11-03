@@ -5,7 +5,7 @@
    ESTADO Y GUARDADO (localStorage del navegador)
    ========================================================= */
 const LS_KEY = LANG.storageKey; // cada idioma guarda su progreso aparte
-const blank = () => ({v:1,xp:0,history:[],errors:[],drills:{},plan:{},days:[],custom:[],best:{},updatedAt:0});
+const blank = () => ({v:1,xp:0,history:[],errors:[],drills:{},plan:{},days:[],custom:[],best:{},cards:{},listen:{},updatedAt:0});
 let S = blank();
 
 function loadLocal(){ try{ const r = localStorage.getItem(LS_KEY); if(r){ S = Object.assign(blank(), JSON.parse(r)); } }catch(e){} }
