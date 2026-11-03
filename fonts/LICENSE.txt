@@ -1,0 +1,3 @@
+Fuentes incluidas (SIL Open Font License 1.1, https://openfontlicense.org):
+- Atkinson Hyperlegible Next: Braille Institute of America. Archivo descargado de Google Fonts (subconjunto latino, variable 200-800).
+- Kalam: Indian Type Foundry. Archivo descargado de Google Fonts (subconjunto latino, peso 700).

@@ -43,3 +43,20 @@ function estimate(){
 }
 function posLabel(p){ return LEVELS[Math.min(4,Math.floor(p))]; }
 
+
+/* =========================================================
+   MARCAS DE CORRECCIÓN (bolígrafo rojo del profesor)
+   ========================================================= */
+const TICK = `<svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9.5c2 1.2 3.4 2.8 4.6 4.6C9 8.6 12.6 4.3 18 1.6"/></svg>`;
+/* Nota escrita a mano y rodeada con un círculo. extra: texto pequeño a la derecha. */
+function gradeMark(ok, total, extra){
+  const p = pct(ok,total), g = grade(p);
+  return `<div class="grade" role="group" aria-label="Resultado: ${ok} de ${total}, ${g.t}">
+    <span class="grade-ring"><span class="grade-score">${ok}<span>/${total}</span></span>
+      <svg viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M150 12C120 3 52 4 22 22 2 34 4 62 34 76c34 14 112 12 146-6 22-12 20-36-6-50C152 10 112 6 84 9"/></svg></span>
+    <span class="grade-word ${g.c}">${g.t}</span>
+    ${extra?`<span class="grade-extra">${extra}</span>`:""}
+  </div>`;
+}
+const lvBadge = l => `<span class="lv">${esc(l)}</span>`;
+const gradeTag = p => { const g=grade(p); return `<span class="tag ${g.c}">${g.t}</span>`; };

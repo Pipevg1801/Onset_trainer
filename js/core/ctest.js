@@ -14,7 +14,7 @@ function buildCTest(text, maxGaps=20){
   const last = hasLast ? sents[sents.length-1] : "";
   const middle = sents.slice(1, hasLast ? -1 : undefined).join("");
   const parts = [{t:first}];
-  const re = /[A-Za-zÄÖÜäöüßÀ-ÿ]+/g;
+  const re = new RegExp("["+LANG.letters+"À-ÿ]+","g");
   let m, count=0, gaps=0, lastIdx=0;
   while((m = re.exec(middle))){
     const w = m[0];
@@ -41,14 +41,16 @@ function renderCTest(parts, answers, checked){
     const i = gi++;
     if(!checked){
       const w = p.prefix.length + 1;
-      html += `<span class="gapw">${esc(p.prefix)}<input data-gap="${i}" aria-label="Hueco ${i+1}: ${esc(p.prefix)}…" maxlength="${w}" style="width:${w+0.6}ch" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(answers[i]||"")}"></span>`;
-    } else {
-      const v = (answers[i]||"").trim();
-      if(v===p.ans) html += `<span class="gapw ok">${esc(p.prefix)}<b>${esc(p.ans)}</b></span>`;
-      else html += `<span class="gapw bad">${esc(p.prefix)}${v?`<s>${esc(v)}</s>`:""}<b>${esc(p.ans)}</b></span>`;
-    }
+      html += `<span class="gapw">${esc(p.prefix)}<input data-gap="${i}" aria-label="Hueco ${i+1}: ${esc(p.prefix)}…" maxlength="${w}" style="--w:${w}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" value="${esc(answers[i]||"")}"></span>`;
+    } else html += markedGap(p.prefix, p.ans, answers[i], i);
   }
   return html;
+}
+/* Palabra corregida: azul si está bien (con visto rojo), tachada y reescrita en rojo si no. */
+function markedGap(prefix, ans, typed, i){
+  const v = (typed||"").trim();
+  if(v===ans) return `<span class="gapw ok" style="--i:${i}">${esc(prefix)}<b>${esc(ans)}</b>${TICK}<span class="sr"> (correcto)</span></span>`;
+  return `<span class="gapw bad" style="--i:${i}">${esc(prefix)}${v?`<s>${esc(v)}</s>`:`<s class="empty">&nbsp;&nbsp;</s>`}<b class="pen">${esc(ans)}</b><span class="sr"> (${v?"escribiste "+esc(v):"sin respuesta"}; la respuesta es ${esc(ans)})</span></span>`;
 }
 function readAnswers(){ const a=[]; document.querySelectorAll("input[data-gap]").forEach(inp=>a[+inp.dataset.gap]=inp.value); return a; }
 function scoreParts(parts, answers){
@@ -63,5 +65,10 @@ function addErrors(missed, level){
     else S.errors.push({full:p.full,prefix:p.prefix,ans:p.ans,ctx:p.ctx,level,count:1,hits:0});
   }
 }
-const umlautBar = () => `<div class="umlauts" aria-label="Teclado alemán">${["ä","ö","ü","ß","Ä","Ö","Ü"].map(c=>`<button type="button" data-ch="${c}" aria-label="Insertar ${c}">${c}</button>`).join("")}</div>`;
+/* Barra de letras especiales del idioma + acción principal. En móvil queda fija sobre el teclado. */
+function umlautBar(action, upper){
+  const ks = LANG.keys.concat(upper ? LANG.keysUpper : []);
+  const keys = ks.map(c=>`<button type="button" class="key" data-ch="${c}" aria-label="Insertar ${c}">${c}</button>`).join("");
+  return `<div class="keybar${ks.length>5?" wide":""}">${ks.length?`<div class="umlauts" role="group" aria-label="Letras especiales del ${esc(LANG.nameLower)}">${keys}</div>`:""}${action||""}</div>`;
+}
 

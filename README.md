@@ -27,10 +27,21 @@ Estos rangos son orientativos y no son los cortes oficiales del onSET. Puedes ha
 
 ## Cómo añadir contenido
 
-- **Un texto nuevo:** en `js/data/texts.js`, copia una línea y cambia `id` (único), `level` (A1, A2, B1 o B2), `title` y `text`. El texto necesita unas 80 palabras para que salgan 20 huecos. Los textos A2–B2 entran automáticamente en los simulacros.
-- **Una frase para los ejercicios de casos:** en `js/data/vocabulary.js`, añade una línea a `TPL`. `{NP}` es el hueco del artículo y el sustantivo, y `{singular|plural}` adapta el verbo.
+El contenido de cada idioma vive en su propia carpeta. El alemán está en `js/langs/de/`.
+
+- **Un texto nuevo:** en `js/langs/de/texts.js`, copia una línea y cambia `id` (único), `level` (A1, A2, B1 o B2), `title` y `text`. El texto necesita unas 80 palabras para que salgan 20 huecos. Los textos A2–B2 entran automáticamente en los simulacros.
+- **Una frase para los ejercicios de casos:** en `js/langs/de/vocabulary.js`, añade una línea a `TPL`. `{NP}` es el hueco del artículo y el sustantivo, y `{singular|plural}` adapta el verbo.
 - **Un sustantivo:** añádelo a la lista que corresponda dentro de `NS`.
 
+## Cómo añadir otro idioma
+
+La interfaz siempre está en español; lo que cambia es el idioma que se entrena.
+
+1. En `js/langs/index.js`, añade una entrada a `LANGS` (hay un ejemplo comentado para inglés). Necesita un `storageKey` propio, las letras del idioma (`letters`) y, si hacen falta, las teclas especiales (`keys`).
+2. Crea la carpeta `js/langs/<código>/` con, como mínimo, `texts.js` (constante `TEXTS`) y `plan.js` (constante `PLAN`), y lista esos archivos en `files`.
+3. Opcional: `lessons.js` + `drills.js` (constantes `LESSONS`, `DRILLS` y la función `makeItems`) activan Gramática, y `quiz.js` (constante `QUIZ`) activa Test. Si no existen, esas secciones no aparecen.
+
+Con más de un idioma, aparece un selector en el menú. El progreso de cada idioma se guarda por separado, y el alemán sigue usando la misma clave de siempre, así que nadie pierde lo que ya tenía.
 
 ## Otros proyectos
 
