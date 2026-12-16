@@ -38,8 +38,8 @@ function vSim(m){
   const t = session.list[session.idx];
   m.innerHTML = `<article class="sheet">
     ${simDots(session.idx)}
-    <h1 class="sheet-title" lang="${LANG.htmlLang}">${esc(t.title)}</h1>
     <div class="sheet-meta">${lvBadge(t.level)}<span>Texto <b class="num">${session.idx+1}</b> de 8</span><span>20 huecos</span><span class="timer" data-timer>5:00</span></div>
+    <h1 class="sheet-title" lang="${LANG.htmlLang}">${esc(t.title)}</h1>
     <div class="ctext ruled" lang="${LANG.htmlLang}">${renderCTest(session.parts[session.idx], session.answers[session.idx], false)}</div>
     ${umlautBar(`<button class="btn" id="nextText">${session.idx<7?"Siguiente texto":"Terminar"}</button>`)}
     <p class="sheet-help">No podrás volver a este texto.</p>
@@ -73,7 +73,7 @@ function simResults(m){
     <div class="actions"><button class="btn" id="seeAns">Ver soluciones</button><button class="btn ghost" data-view="review">Repasar errores</button></div>
   </section><div id="ansBox"></div>`;
   $("#seeAns").onclick = ()=>{
-    $("#ansBox").innerHTML = session.list.map((t,i)=>`<article class="sheet marked"><h2 class="sheet-title" lang="${LANG.htmlLang}">${esc(t.title)}</h2><div class="sheet-meta">${lvBadge(t.level)}<span>Texto <b class="num">${i+1}</b></span></div><div class="ctext ruled" lang="${LANG.htmlLang}">${renderCTest(session.parts[i],session.answers[i],true)}</div></article>`).join("");
+    $("#ansBox").innerHTML = session.list.map((t,i)=>`<article class="sheet marked"><div class="sheet-meta">${lvBadge(t.level)}<span>Texto <b class="num">${i+1}</b></span></div><h2 class="sheet-title" lang="${LANG.htmlLang}">${esc(t.title)}</h2><div class="ctext ruled" lang="${LANG.htmlLang}">${renderCTest(session.parts[i],session.answers[i],true)}</div></article>`).join("");
     $("#seeAns").disabled = true;
   };
 }
@@ -128,8 +128,8 @@ function easySim(m){
   const t=s.list[s.idx];
   m.innerHTML = `<article class="sheet">
     ${simDots(s.idx)}
-    <h1 class="sheet-title" lang="${LANG.htmlLang}">${esc(t.title)}</h1>
     <div class="sheet-meta">${lvBadge(t.level)}<span>Texto <b class="num">${s.idx+1}</b> de 8</span><span id="liveScore" aria-live="polite"></span><span class="timer" data-timer>5:00</span></div>
+    <h1 class="sheet-title" lang="${LANG.htmlLang}">${esc(t.title)}</h1>
     <p class="sheet-help">Elige la palabra correcta en cada hueco. La respuesta queda fija en cuanto la eliges.</p>
     <div class="ctext ruled easy marked" lang="${LANG.htmlLang}">${renderChoiceCTest(s.parts[s.idx], s.opts[s.idx], s.answers[s.idx])}</div>
     <div class="actions"><button class="btn" id="nextText">${s.idx<7?"Siguiente texto":"Terminar"}</button><span class="small muted">Los huecos sin responder cuentan como error.</span></div>
@@ -166,7 +166,7 @@ function easyResults(m){
     <ol class="rows numbered">${r.per.map((p,i)=>`<li><span class="row-title"><span class="num muted">${i+1}</span> <span lang="${LANG.htmlLang}">${esc(p.title)}</span> ${lvBadge(p.level)}</span><span class="row-meta"><b class="num">${p.ok}/${p.total}</b></span></li>`).join("")}</ol>
     <div class="actions"><button class="btn" id="seeAns">Ver textos corregidos</button><button class="btn ghost" id="againEasy">Otro simulacro fácil</button></div>
   </section><div id="ansBox"></div>`;
-  $("#seeAns").onclick=()=>{ $("#ansBox").innerHTML = s.list.map((t,i)=>`<article class="sheet marked"><h2 class="sheet-title" lang="${LANG.htmlLang}">${esc(t.title)}</h2><div class="sheet-meta">${lvBadge(t.level)}<span>Texto <b class="num">${i+1}</b></span></div><div class="ctext ruled" lang="${LANG.htmlLang}">${(()=>{ let gi=0; return s.parts[i].map(p=>{ if(!p.gap) return esc(p.t); const k=gi++; return choiceSpan(p,s.answers[i][k],k); }).join(""); })()}</div></article>`).join(""); $("#seeAns").disabled=true; };
+  $("#seeAns").onclick=()=>{ $("#ansBox").innerHTML = s.list.map((t,i)=>`<article class="sheet marked"><div class="sheet-meta">${lvBadge(t.level)}<span>Texto <b class="num">${i+1}</b></span></div><h2 class="sheet-title" lang="${LANG.htmlLang}">${esc(t.title)}</h2><div class="ctext ruled" lang="${LANG.htmlLang}">${(()=>{ let gi=0; return s.parts[i].map(p=>{ if(!p.gap) return esc(p.t); const k=gi++; return choiceSpan(p,s.answers[i][k],k); }).join(""); })()}</div></article>`).join(""); $("#seeAns").disabled=true; };
   $("#againEasy").onclick=startEasySim;
 }
 

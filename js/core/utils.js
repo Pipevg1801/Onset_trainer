@@ -8,8 +8,6 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 const pct = (a,b) => b ? Math.round(a/b*100) : 0;
-const rnd = a => a[Math.floor(Math.random()*a.length)];
-const cap = s => s ? s[0].toUpperCase()+s.slice(1) : s;
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),2200); }
 function markDay(){ const d=today(); if(!S.days.includes(d)){ S.days.push(d); if(S.days.length>400) S.days=S.days.slice(-400);} }
@@ -62,23 +60,3 @@ function gradeMark(ok, total, extra){
 }
 const lvBadge = l => `<span class="lv">${esc(l)}</span>`;
 const gradeTag = p => { const g=grade(p); return `<span class="tag ${g.c}">${g.t}</span>`; };
-
-/* =========================================================
-   VOZ DEL NAVEGADOR (comprensión oral y fichas)
-   Usa speechSynthesis con una voz del idioma (LANG.voice).
-   ========================================================= */
-let VOICES = [];
-function loadVoices(){ if(!("speechSynthesis" in window)) return; const base=(LANG.voice||LANG.htmlLang).slice(0,2); VOICES = speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().startsWith(base)); VOICES.sort((a,b)=>(b.lang===LANG.voice)-(a.lang===LANG.voice) || (b.localService)-(a.localService)); }
-if("speechSynthesis" in window){ loadVoices(); speechSynthesis.addEventListener?.("voiceschanged", ()=>{ loadVoices(); if(typeof onVoices==="function") onVoices(); }); }
-const canSpeak = () => "speechSynthesis" in window;
-const hasVoice = () => VOICES.length>0;
-/* who: 0, 1, 2… elige otra voz (o cambia el tono si solo hay una) para cada persona del diálogo */
-function utter(text, {rate=1, who=0}={}){
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = LANG.voice || LANG.htmlLang; u.rate = rate;
-  if(VOICES.length){ u.voice = VOICES[who % VOICES.length]; if(VOICES.length===1 && who) u.pitch = who%2 ? 0.8 : 1.2; }
-  else if(who) u.pitch = who%2 ? 0.8 : 1.2;
-  return u;
-}
-function speak(text, opts){ if(!canSpeak()) return; speechSynthesis.cancel(); speechSynthesis.speak(utter(text, opts)); }
-function stopSpeech(){ if(canSpeak()) speechSynthesis.cancel(); }

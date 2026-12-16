@@ -27,8 +27,8 @@ function reviewSession(m){
     const v=(s.answers[i]||"").trim(), good=v===e.ans; if(good) ok++;
     return `<li class="drill-item" lang="${LANG.htmlLang}">${esc(before)}${markedGap(e.prefix,e.ans,s.answers[i],i)}${esc(after)}</li>`;
   }).join("");
-  m.innerHTML = `<article class="sheet${s.checked?" marked":""}"><h1 class="sheet-title">Repaso</h1>
-   <div class="sheet-meta"><span><b class="num">${s.items.length}</b> palabras</span></div>
+  m.innerHTML = `<article class="sheet${s.checked?" marked":""}"><div class="sheet-meta"><span><b class="num">${s.items.length}</b> palabras</span></div>
+   <h1 class="sheet-title">Repaso</h1>
    ${s.checked?`<div class="result">${gradeMark(ok, s.items.length, `+${ok} puntos`)}<div class="actions"><button class="btn" id="back">Volver al repaso</button></div></div>`:`<p class="sheet-help">Cada frase es la oración original donde fallaste.</p>`}
    <ol class="drill-list ruled-rows">${rows}</ol>
    ${s.checked?"":umlautBar(`<button class="btn" id="check">Comprobar</button>`)+`<div class="actions quiet"><button class="btn ghost small" id="back">Salir</button></div>`}</article>`;

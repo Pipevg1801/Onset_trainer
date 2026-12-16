@@ -188,4 +188,6 @@ examples:[
  ["{gen:Marias} Wohnung ist sehr hell.","El apartamento de María es muy iluminado."]
 ]}
 ];
+const caseMark = s => esc(s).replace(/\{(nom|akk|dat|gen):([^}]+)\}/g,'<span class="c-$1">$2</span>');
+const caseMarkHtml = s => s.replace(/\{(nom|akk|dat|gen):([^}]+)\}/g,'<span class="c-$1">$2</span>');
 
